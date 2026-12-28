@@ -1,0 +1,136 @@
+{
+  "_README": "ESP32-CAM Suite Configuration - Copy this file to 'config.json' and edit with your settings. Every key also has a default in lib/esp32cam/config.py (DEFAULTS), so sections can be omitted.",
+
+  "app": {
+    "_mode_comment": "One of: streamer, doorbell, motion, timelapse, tank_monitor (setup is used internally by the first-boot wizard)",
+    "mode": "streamer"
+  },
+
+  "board": {
+    "variant": "ai_thinker"
+  },
+
+  "wifi": {
+    "mode": "sta",
+    "sta": {
+      "_ssid_comment": "Leave empty to start the Setup Wizard captive portal on first boot",
+      "ssid": "",
+      "password": "",
+      "hostname": "esp32cam",
+      "reconnect": true
+    },
+    "ap": {
+      "ssid": "ESP32-CAM-Setup",
+      "password": "",
+      "channel": 1
+    }
+  },
+
+  "camera": {
+    "_quality_comment": "1-63, LOWER = better (lemariva firmware scale). 12 is the driver default",
+    "frame_size": "SVGA",
+    "quality": 12,
+    "_tuning_comment": "brightness/contrast/saturation: -2..2; special_effect/wb_mode: enum order (0 = none/none); hmirror/vflip: true|false",
+    "brightness": 0,
+    "contrast": 0,
+    "saturation": 0,
+    "special_effect": 0,
+    "wb_mode": 0,
+    "hmirror": false,
+    "vflip": false
+  },
+
+  "led": {
+    "enabled": true,
+    "gpio": 4,
+    "flash_on_capture": false
+  },
+
+  "httpd": {
+    "port": 80,
+    "_expose_comment": "true -> GET /api/config also returns the WiFi/MQTT passwords. Keep false.",
+    "expose_secrets": false
+  },
+
+  "_webhook_explanation": "Webhooks send HTTP POST notifications with image data to a URL. See docs/API.md for receiver examples",
+  "webhook": {
+    "enabled": false,
+    "_url_comment": "http:// recommended. https:// works but the server certificate is NOT verified (the device has no CA store - see docs/SECURITY.md)",
+    "url": "",
+    "timeout": 10
+  },
+
+  "sd": {
+    "enabled": true,
+    "mount_point": "/sd",
+    "gallery_dir": "/sd/captures",
+    "_pins_comment": "null = use the board variant table (AI-Thinker: SCK=14, MOSI=15, MISO=2, CS=13). Only override if your wiring differs. NOTE: GPIO 14/15 are the SD clock/cmd lines - never wire other hardware there",
+    "sck": null,
+    "mosi": null,
+    "miso": null,
+    "cs": null
+  },
+
+  "_mqtt_explanation": "MQTT publishes messages to a broker. Images are sent as raw binary JPEGs to <topic_prefix>/image. Credentials are sent in the CONNECT packet",
+  "mqtt": {
+    "enabled": false,
+    "broker": "",
+    "_port_comment": "1883 for plain, 8883 when tls=true",
+    "port": 1883,
+    "client_id": "esp32cam",
+    "user": "",
+    "password": "",
+    "topic_prefix": "esp32cam",
+    "_keepalive_comment": "The client sends PINGREQ when idle longer than 3/4 of this, so brokers do not drop the connection between events",
+    "keepalive": 60,
+    "_tls_comment": "true -> encrypted, but the broker certificate is not verified (see docs/SECURITY.md)",
+    "tls": false
+  },
+
+  "_ntp_explanation": "NTP syncs the device clock; the timezone offset is applied to the RTC, so filenames and logs use local time",
+  "ntp": {
+    "enabled": true,
+    "_timezone_comment": "Hours offset from UTC; fractions allowed (5.5 = India). Examples: -5 EST, -8 PST, +1 CET, +9 JST",
+    "timezone_offset": 0
+  },
+
+  "_battery_explanation": "Battery monitoring needs a voltage divider on an ADC pin. IMPORTANT: the stock AI-Thinker has NO free ADC1 pin (32 = PWDN, 34/35/36/39 = camera data) and ADC2 pins cannot be read while WiFi is active. Treat this as a custom-board feature - see docs/HARDWARE.md",
+  "battery": {
+    "enabled": false,
+    "adc_pin": 34,
+    "divider_ratio": 2.0,
+    "min_voltage": 3.0,
+    "max_voltage": 4.2,
+    "low_threshold": 20
+  },
+
+  "_motion_explanation": "Motion detection compares consecutive 96x96 JPEG frames over their common length. Tune the threshold by watching the logged scores",
+  "motion": {
+    "_threshold_comment": "1500 for normal, 800-1200 for high sensitivity, 2500-3000 for low sensitivity",
+    "threshold": 1500,
+    "cooldown_seconds": 10,
+    "check_interval_ms": 500
+  },
+
+  "_timelapse_explanation": "Timelapse captures one frame at regular intervals",
+  "timelapse": {
+    "_interval_comment": "Seconds between captures. 60 = 1 per minute, 300 = 5 minutes, 3600 = 1 hour",
+    "interval_seconds": 300
+  },
+
+  "doorbell": {
+    "_wake_gpio_comment": "GPIO pin for a wake button. null = wake by RST button (recommended; ext0 wake is unstable on this firmware)",
+    "wake_gpio": null
+  },
+
+  "tank_monitor": {
+    "_ultrasonic_comment": "Set to true to use an HC-SR04 ultrasonic sensor for distance measurement",
+    "use_ultrasonic": false,
+    "_pins_comment": "MUST NOT be 14/15 (SD clock/cmd). Defaults 12/13 are free in the default wiring; GPIO 12 is a boot-strap pin - if the device fails to boot with the sensor attached, power the sensor from a GPIO that goes HIGH after boot",
+    "trig_pin": 12,
+    "echo_pin": 13,
+    "sleep_seconds": 21600,
+    "_mode_comment": "light = stays awake (stable), deep = deep sleep (firmware caveats apply)",
+    "sleep_mode": "light"
+  }
+}
